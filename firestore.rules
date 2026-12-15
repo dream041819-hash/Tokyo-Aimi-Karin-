@@ -2,10 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function admin() {
-      return request.auth != null && request.auth.uid == 'REPLACE_ADMIN_UID';
+      return request.auth != null && request.auth.uid == '6SDTaDyKKgdZLU0zTdhRgiihkon1';
     }
     function member() {
-      return admin() || (request.auth != null && request.auth.uid == 'REPLACE_MEMBER_UID');
+      return admin() || (request.auth != null && request.auth.uid == 'gUDZ5rVVLsSBtjLeJ5XlhOHnzim2');
     }
     function safeId(id) { return id.matches('^[A-Za-z0-9_-]{1,100}$'); }
     match /trip/content {
