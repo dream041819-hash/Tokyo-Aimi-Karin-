@@ -1,6 +1,6 @@
 window.TRIP_FIREBASE = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDHBY9T70SGmZEM1bzENvQ32QGdNUoIPEI",
+  authDomain: "tokyo-aimi-karin.firebaseapp.com",
+  projectId: "tokyo-aimi-karin",
+  appId: "1:1078433320098:web:1b1c361db8e4c1b73ddbfb"
 };
