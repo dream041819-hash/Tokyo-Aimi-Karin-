@@ -7,6 +7,6 @@ window.TRIP_FIREBASE = {
   appId: "1:1078433320098:web:1b1c361db8e4c1b73ddbfb",
   ownerEmail: "tokyo-admin@example.com",
   memberEmail: "tokyo-travelers@example.com",
-  adminUid: "gUDZ5rVVLsSBtjLeJ5XlhOHnzim2",
-  memberUid: "6SDTaDyKKgdZLU0zTdhRgiihkon1"
+  adminUid: "6SDTaDyKKgdZLU0zTdhRgiihkon1",
+  memberUid: "gUDZ5rVVLsSBtjLeJ5XlhOHnzim2"
 };
