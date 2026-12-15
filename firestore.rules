@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() { return request.auth != null && request.auth.uid in ['REPLACE_UID_1', 'REPLACE_UID_2']; }
+    match /wishes/{id} {
+      allow read, delete: if member();
+      allow create, update: if member() && request.resource.data.name is string && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.photo is string && request.resource.data.photo.size() < 700000;
+    }
+    match /expenses/{id} {
+      allow read, delete: if member();
+      allow create, update: if member() && request.resource.data.name is string && request.resource.data.payer is string && request.resource.data.amount is int && request.resource.data.amount > 0;
+    }
+  }
+}
