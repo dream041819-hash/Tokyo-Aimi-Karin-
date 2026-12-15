@@ -7,6 +7,6 @@ window.TRIP_FIREBASE = {
   appId: "請貼上你的 Firebase appId",
   ownerEmail: "tokyo-admin@example.com",
   memberEmail: "tokyo-travelers@example.com",
-  adminUid: "REPLACE_ADMIN_UID",
-  memberUid: "REPLACE_MEMBER_UID"
+  adminUid: "kKITBl0swsWoAsjwjhBam3cY0zM2",
+  memberUid: "DZtn71akTUVhgdTYFSZzQ8ki87b2"
 };
