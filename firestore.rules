@@ -1,28 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  function signedIn(){ return request.auth != null; }
-  function admin(){ return signedIn() && request.auth.token.email == 'REPLACE_ADMIN_EMAIL'; }
-  function member(){ return signedIn() && (admin() || exists(/databases/$(database)/documents/members/$(request.auth.uid))); }
-  match /settings/invite { allow read, write: if admin(); }
-  match /members/{uid} {
-   allow read: if admin() || (signedIn() && request.auth.uid == uid);
-   allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'member'
-     && request.resource.data.inviteCode is string
-     && request.resource.data.inviteCode == get(/databases/$(database)/documents/settings/invite).data.code;
-   allow update: if signedIn() && request.auth.uid == uid && resource.data.inviteCode is string
-     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteCode'])
-     && !('inviteCode' in request.resource.data);
-   allow delete: if admin();
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && request.auth.uid == 'REPLACE_ADMIN_UID';
+    }
+    function member() {
+      return admin() || (request.auth != null && request.auth.uid == 'REPLACE_MEMBER_UID');
+    }
+    function safeId(id) { return id.matches('^[A-Za-z0-9_-]{1,100}$'); }
+    match /trip/content {
+      allow read: if member();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['daysJson','updatedAt','updatedBy'])
+        && request.resource.data.daysJson is string
+        && request.resource.data.daysJson.size() < 900000
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+    match /settings/realWishInitialized {
+      allow read, create: if admin();
+    }
+    match /wishes/{id} {
+      allow read: if member();
+      allow delete: if member() && safeId(id);
+      allow create, update: if member() && safeId(id)
+        && request.resource.data.keys().hasOnly(['name','owner','place','qty','note','done','photo','created'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 500
+        && request.resource.data.owner is string && request.resource.data.place is string
+        && request.resource.data.note is string && request.resource.data.done is bool
+        && request.resource.data.qty is int && request.resource.data.qty > 0
+        && request.resource.data.photo is string && request.resource.data.photo.size() < 700000;
+    }
+    match /expenses/{id} {
+      allow read: if member();
+      allow delete: if admin() && safeId(id);
+      allow create, update: if admin() && safeId(id)
+        && request.resource.data.name is string
+        && request.resource.data.payer is string
+        && request.resource.data.amount is int && request.resource.data.amount > 0;
+    }
   }
-  match /trip/{doc} { allow read: if member(); allow create, update, delete: if admin(); }
-  match /wishes/{id} {
-   allow read, delete: if member();
-   allow create, update: if member() && request.resource.data.name is string && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.photo is string && request.resource.data.photo.size() < 700000;
-  }
-  match /expenses/{id} {
-   allow read, delete: if member();
-   allow create, update: if member() && request.resource.data.name is string && request.resource.data.payer is string && request.resource.data.amount is int && request.resource.data.amount > 0;
-  }
- }
 }
