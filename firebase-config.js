@@ -5,8 +5,8 @@ window.TRIP_FIREBASE = {
   authDomain: "tokyo-aimi-karin.firebaseapp.com",
   projectId: "tokyo-aimi-karin",
   appId: "請貼上你的 Firebase appId",
-  ownerEmail: "tokyo-admin@example.com",
+  ownerEmail: "dream041819@gmail.com",
   memberEmail: "tokyo-travelers@example.com",
-  adminUid: "kKITBl0swsWoAsjwjhBam3cY0zM2",
-  memberUid: "DZtn71akTUVhgdTYFSZzQ8ki87b2"
+  adminUid: "REPLACE_ADMIN_UID",
+  memberUid: "REPLACE_MEMBER_UID"
 };
