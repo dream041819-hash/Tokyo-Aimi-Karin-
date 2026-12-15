@@ -1,14 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function member() { return request.auth != null && request.auth.uid in ['REPLACE_UID_1', 'REPLACE_UID_2']; }
-    match /wishes/{id} {
-      allow read, delete: if member();
-      allow create, update: if member() && request.resource.data.name is string && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.photo is string && request.resource.data.photo.size() < 700000;
-    }
-    match /expenses/{id} {
-      allow read, delete: if member();
-      allow create, update: if member() && request.resource.data.name is string && request.resource.data.payer is string && request.resource.data.amount is int && request.resource.data.amount > 0;
-    }
+ match /databases/{database}/documents {
+  function signedIn(){ return request.auth != null; }
+  function admin(){ return signedIn() && request.auth.token.email == 'REPLACE_ADMIN_EMAIL'; }
+  function member(){ return signedIn() && (admin() || exists(/databases/$(database)/documents/members/$(request.auth.uid))); }
+  match /settings/invite { allow read, write: if admin(); }
+  match /members/{uid} {
+   allow read: if admin() || (signedIn() && request.auth.uid == uid);
+   allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'member'
+     && request.resource.data.inviteCode is string
+     && request.resource.data.inviteCode == get(/databases/$(database)/documents/settings/invite).data.code;
+   allow update: if signedIn() && request.auth.uid == uid && resource.data.inviteCode is string
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteCode'])
+     && !('inviteCode' in request.resource.data);
+   allow delete: if admin();
   }
+  match /trip/{doc} { allow read: if member(); allow create, update, delete: if admin(); }
+  match /wishes/{id} {
+   allow read, delete: if member();
+   allow create, update: if member() && request.resource.data.name is string && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.photo is string && request.resource.data.photo.size() < 700000;
+  }
+  match /expenses/{id} {
+   allow read, delete: if member();
+   allow create, update: if member() && request.resource.data.name is string && request.resource.data.payer is string && request.resource.data.amount is int && request.resource.data.amount > 0;
+  }
+ }
 }

@@ -1,22 +1,33 @@
-# 東京旅行 V4｜GitHub Pages 多人版
+# 東京旅行 V5｜管理者行程編輯＋旅伴自行註冊
 
-## 1. Firebase（只需管理者設定一次）
-1. 到 https://console.firebase.google.com/ 建立專案，新增 Web App，複製 Firebase config 的公開用戶端設定至 firebase-config.js。不要放服務帳戶金鑰或密碼。
-2. Authentication → Sign-in method → Email/Password 啟用。Users → Add user，為每位同行者建立個別帳號，記下 UID，私下提供密碼。
-3. Firestore Database → Create database（Production mode）。Rules 頁貼上 firestore.rules，將 REPLACE_UID_1、REPLACE_UID_2 改成真實 UID；更多旅伴就增加清單項目。Publish。不要使用公開讀寫規則。
-4. Authentication → Settings → Authorized domains，加入 GitHub Pages 的網域（例如 chiuefang14-ellen.github.io）。
+## 功能
+- 管理者可直接在每日行程頁編輯日期、時間、景點、說明、備註、地圖連結，新增或刪除行程；儲存到 Firestore 後全員同步。
+- 旅伴以 Email、密碼及邀請碼自行註冊，不需管理者逐一在 Firebase Console 建立帳號。
+- 旅伴可共用購物清單、商品照片及記帳；不可修改正式行程。
+- 管理者由 firebase-config.js 的 ownerEmail 與 Firestore Rules 的管理者 Email 指定。
 
-## 2. GitHub Pages
-建立新 repository（例如 tokyo-trip），將 index.html、shared.js、firebase-config.js、.nojekyll 上傳到根目錄。Settings → Pages → Deploy from a branch → main / (root) → Save。網站網址以 GitHub 顯示為準。部署後分享網址給同行者，個別登入即可共用。
+## Firebase 初次設定（管理者）
+1. 建立 Firebase 專案與 Web App，Authentication 啟用 Email/Password。
+2. 建立 Firestore Database（Production mode）。
+3. firebase-config.js 填入 apiKey、authDomain、projectId、appId，並將 ownerEmail 改成管理者自己的 Email。
+4. 先在 Firebase Console → Authentication → Users → Add user，建立管理者帳號（使用你自己的 Email 與自訂密碼）。
+5. 在 Firestore 建立 settings 集合、invite 文件，欄位 code 設定一組不易猜測的邀請碼（建議 12 位以上隨機英數字）。
+6. 將 firestore.rules 中 REPLACE_ADMIN_EMAIL 改成完全相同的管理者 Email，貼至 Firestore Rules 並 Publish。
+7. Authentication → Settings → Authorized domains 加入 GitHub Pages 網域，例如 chiuefang14-ellen.github.io。
+8. GitHub Pages 上傳 index.html、shared.js、firebase-config.js、firestore.rules、README.md、.nojekyll 至 repository 根目錄。
 
-## 3. 使用與驗收
-- 兩個不同帳號分別在手機與電腦登入；新增一筆商品及照片，確認另一端看到；再勾選、改照片、編輯與刪除。
-- 新增一筆記帳，確認雙方總額和付款人統計；同一筆支出只登記一次。匯率預設 0.215，可各自調整，非即時匯率。
-- 地瓜抹醬照片：登入後按「加入地瓜抹醬範例」一次，固定 ID 避免重複建立。
-- 登出後不得讀取雲端清單；未列入 UID 的帳號應被拒絕。
-- 未設定 Firebase 時只能使用本機預覽；原本本機購物清單、記帳不會自動搬到雲端。行前準備維持個人本機資料。
-- 照片在瀏覽器壓縮成 JPEG 後存入各商品文件，不需額外啟用 Storage。Firestore 有文件大小、用量與配額限制；請留意 Firebase 控制台。兩人同時修改同欄位時最後寫入為準。
-- GitHub Pages 公開網站的靜態行程可被任何取得網址的人讀取，請先確認可公開；依使用者需求保留完整住宿地址、房號及導航；知道網址不等於存取權限控制，發布前請確認可接受這些資訊被公開讀取。購物/記帳資料受 Firebase UID 規則保護。
-- 共用版尚未連線真實 Firebase 專案，需完成上述雙裝置測試才能確認正式同步。未提供自動分帳結算，只統計每人付款。
+## 旅伴加入
+1. 旅伴打開 GitHub Pages 網址，在購物/記帳頁填 Email、自己設定的密碼、管理者提供的邀請碼，按「註冊並加入旅行」。
+2. 註冊完成後自動登入；之後使用相同 Email/密碼登入。
+3. 不要把邀請碼放在公開網頁或 GitHub 原始碼。只私下傳給同行者；若外流，管理者可在 Firestore 的 settings/invite 文件更換 code。
 
-官方說明：https://firebase.google.com/docs/auth/web/start 、https://firebase.google.com/docs/firestore/query-data/listen 、https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+## 權限
+- 管理者：完整行程編輯、購物、記帳。
+- 一般成員：讀取行程、共用購物清單、照片與記帳；不能新增/修改/刪除 trip 文件。
+- Firestore Rules 以管理者 Email 與 members/{uid} 驗證權限。不要改成公開讀寫規則。
+
+## 注意
+- 網站靜態 HTML 與原有住宿地址可被任何取得 GitHub Pages 網址的人讀取；Firebase 登入只保護雲端購物/記帳與行程同步資料，不會保護靜態 HTML。
+- 行程編輯器可編輯日期、時間、景點、說明、備註、地圖連結；地圖連結每行輸入「連結名稱|完整網址」。
+- 原始行程先保留在 index.html。管理者第一次儲存任一行程時，會建立 trip/content 雲端版本；建議首次登入後進每日行程，按「編輯行程」再按「儲存日期及所有行程到雲端」，將完整原始行程發布到雲端。
+- Firebase Spark 免費額度有限；超過配額服務可能暫停。上線前請雙裝置驗收。
